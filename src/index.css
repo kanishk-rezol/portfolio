@@ -1,24 +1,25 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  font-family: 'Manrope', sans-serif;
-  color: #edf5f5;
-  background: #050808;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #202625;
+  background: #f7f7f4;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-  --bg: #050808;
-  --surface: #0a0f10;
-  --line: rgba(219, 255, 251, 0.12);
-  --muted: #91a1a1;
-  --text: #edf5f5;
-  --cyan: #62f6e5;
-  --cyan-soft: rgba(98, 246, 229, 0.14);
-  --mono: 'DM Mono', monospace;
+  --bg: #f7f7f4;
+  --surface: #ffffff;
+  --line: rgba(31, 45, 43, 0.14);
+  --muted: #626d6b;
+  --text: #202625;
+  --cyan: #16766d;
+  --cyan-soft: rgba(22, 118, 109, 0.09);
+  --mono: 'JetBrains Mono', 'Cascadia Code', monospace;
+  --display: 'Inter Tight', 'Inter', system-ui, sans-serif;
 }
 
 * { box-sizing: border-box; }

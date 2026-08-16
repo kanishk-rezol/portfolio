@@ -28,6 +28,8 @@ const introLines: Line[] = [
 
 export default function PortfolioTerminal() {
   const [lines, setLines] = useState<Line[]>(introLines)
+  const [bootStarted, setBootStarted] = useState(false)
+  const [bootComplete, setBootComplete] = useState(false)
   const [input, setInput] = useState('')
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
@@ -35,8 +37,27 @@ export default function PortfolioTerminal() {
   const [maximized, setMaximized] = useState(false)
   const [closed, setClosed] = useState(false)
   const bodyRef = useRef<HTMLDivElement>(null)
+  const sectionRef = useRef<HTMLElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const lineId = useRef(3)
+
+  useEffect(() => {
+    const section = sectionRef.current
+    if (!section) return
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting || bootStarted) return
+      setBootStarted(true)
+      observer.disconnect()
+    }, { threshold: 0.3 })
+    observer.observe(section)
+    return () => observer.disconnect()
+  }, [bootStarted])
+
+  useEffect(() => {
+    if (!bootStarted) return
+    const completionTimer = window.setTimeout(() => setBootComplete(true), 4300)
+    return () => window.clearTimeout(completionTimer)
+  }, [bootStarted])
 
   useEffect(() => {
     bodyRef.current?.scrollTo({ top: bodyRef.current.scrollHeight, behavior: 'smooth' })
@@ -79,7 +100,7 @@ export default function PortfolioTerminal() {
         output('● STITCH · Backend Engineer · Dec 2025 — Present\n  Go microservices, fintech APIs, PostgreSQL, ClickHouse, GCP\n\n● HAWC · Application Developer · Jul 2025 — Present\n  Python, Node.js, React, React Native, Docker\n\n● WOVVTECH · Data Science Intern · Jun — Nov 2025\n  Python scraping, automation, and data pipelines')
         break
       case 'projects':
-        output('01  AI-Powered Course Enrollment\n02  Real-Time Chatbot System\n03  IoT Accessibility Tool [Best Project Award]\n04  NLP Research Project\n05  Creative Code Archive [6 projects]\n\nUse the Work section below to explore every project.')
+        output('01  Multilingual Real Estate Voice Consultant\n02  Auto Job Resume Platform\n03  AI-Powered Course Enrollment Platform\n04  Abusive & Offensive Text Classification\n05  PDF RAG Chatbot with Ollama\n06  Smart Vision Assistive Stick [Research published]\n07  Creative Code Archive [6 earlier projects]\n\nUse the Work section above to explore every project.')
         break
       case 'education':
         output(`${files['education.txt']}\nBest Project Award — IoT Accessibility System`)
@@ -181,11 +202,11 @@ export default function PortfolioTerminal() {
   }
 
   return (
-    <section id="terminal" className={`terminal-section section-wrap ${maximized ? 'terminal-section--maximized' : ''}`}>
+    <section ref={sectionRef} id="terminal" className={`terminal-section section-wrap ${maximized ? 'terminal-section--maximized' : ''}`}>
       <div className="terminal-intro reveal">
         <p className="eyebrow"><span />Interactive profile</p>
-        <h2>Don’t just read it.<br />Run it.</h2>
-        <p>Explore my background through a familiar command line. Everything runs safely in your browser.</p>
+        <h2>Portfolio terminal.</h2>
+        <p>Use a few familiar commands to browse my experience, skills, projects, and contact details.</p>
       </div>
       <div className="ubuntu-terminal reveal" onClick={() => inputRef.current?.focus()}>
         <div className="terminal-titlebar">
@@ -198,10 +219,19 @@ export default function PortfolioTerminal() {
           <button type="button" className="terminal-reset" aria-label="Reset terminal" onClick={(event) => { event.stopPropagation(); setLines(introLines); setCwd('~') }}><RotateCcw size={14} /></button>
         </div>
         <div className="terminal-body" ref={bodyRef} role="log" aria-live="polite" aria-label="Terminal output">
-          {lines.map((line) => <pre className={`terminal-line terminal-line--${line.kind}`} key={line.id}>{line.content}</pre>)}
-          <form className="terminal-prompt" onSubmit={submit}>
+          {bootStarted && !bootComplete && (
+            <div className="terminal-sequence" aria-label="Initializing portfolio terminal">
+              <pre className="terminal-typing">kanishk@portfolio:~$ portfolio init</pre>
+              <span className="terminal-sequence-line terminal-sequence-line--one">✔ Loading professional profile.</span>
+              <span className="terminal-sequence-line terminal-sequence-line--two">✔ Connecting projects and experience.</span>
+              <span className="terminal-sequence-line terminal-sequence-line--three">✔ Registering interactive commands.</span>
+              <span className="terminal-sequence-line terminal-sequence-line--four">Success! Portfolio terminal is ready.</span>
+            </div>
+          )}
+          {bootComplete && lines.map((line) => <pre className={`terminal-line terminal-line--${line.kind}`} key={line.id}>{line.content}</pre>)}
+          <form className={`terminal-prompt ${bootComplete ? 'terminal-prompt--ready' : ''}`} onSubmit={submit}>
             <label htmlFor="terminal-command"><span className="prompt-user">kanishk@portfolio</span><span>:</span><span className="prompt-path">{cwd}</span><span>$</span></label>
-            <input id="terminal-command" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Terminal command" />
+            <input id="terminal-command" ref={inputRef} value={input} onChange={(event) => setInput(event.target.value)} onKeyDown={handleKeyDown} autoComplete="off" autoCapitalize="off" spellCheck={false} aria-label="Terminal command" disabled={!bootComplete} />
           </form>
         </div>
         <div className="terminal-hints"><span>↑↓ history</span><span>Tab autocomplete</span><span>Ctrl+L clear</span></div>

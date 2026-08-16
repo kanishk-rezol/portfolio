@@ -17,13 +17,17 @@ import {
   Mail,
   MapPin,
   Menu,
+  Moon,
   Server,
+  Sun,
   TerminalSquare,
   ArrowUp,
   X,
 } from 'lucide-react'
 import ScrollHero from './components/ScrollHero'
 import PortfolioTerminal from './components/PortfolioTerminal'
+import { Globe } from './components/Globe'
+import ParticlePortrait from './components/ParticlePortrait'
 import './App.css'
 
 const experience = [
@@ -32,27 +36,27 @@ const experience = [
     role: 'Backend Engineer',
     period: 'Dec 2025 — Present',
     summary:
-      'Building independent fintech services for loans, transactions, ledgers, cards, and payments.',
+      'Engineering backend infrastructure for core fintech products and financial-data workflows.',
     points: [
-      'Develop Go microservices with the Kratos framework and REST APIs for core financial workflows.',
-      'Maintain reliable ledger and transaction records across PostgreSQL-backed services.',
-      'Run large-scale migrations with Python and FastAPI, and support analytics through ClickHouse and Metabase.',
-      'Deploy and maintain services on GCP Compute Engine with Nginx and optimize SQL-heavy workflows.',
+      'Engineer Go microservices with the Kratos framework for loans, transactions, ledgers, cards, and payments, exposing REST APIs for core fintech workflows.',
+      'Execute large-scale financial-data migrations with Python and FastAPI while preserving ledger accuracy, transaction integrity, and consistency across systems.',
+      'Deploy and maintain services on GCP Compute Engine using Nginx and PostgreSQL; optimize SQL queries and backend workflows for reliable transaction processing.',
+      'Implement ClickHouse analytics workloads and Metabase dashboards for financial reporting and operational monitoring.',
     ],
-    stack: ['Go', 'Kratos', 'PostgreSQL', 'ClickHouse', 'GCP', 'Nginx'],
+    stack: ['Go', 'Kratos', 'FastAPI', 'PostgreSQL', 'ClickHouse', 'Metabase', 'GCP', 'Nginx'],
   },
   {
     company: 'HAWC',
-    role: 'Application Developer · Part-time',
+    role: 'Application Developer & Cloud Engineer · Part-time',
     period: 'Jul 2025 — Present',
     summary:
-      'Shipping backend services, applications, automation, and reporting workflows across the product stack.',
+      'Building LMS applications, real-time media infrastructure, AI learning tools, and cloud delivery systems.',
     points: [
-      'Develop Python and Node.js backend services alongside React and React Native interfaces.',
-      'Integrate REST APIs and automation features for dashboards and reporting workflows.',
-      'Support stable application releases through Docker-based deployments and technical documentation.',
+      'Develop Python/FastAPI and Node.js microservices with React and React Native frontends for an LMS, integrating REST APIs, Redis, WebSockets, dashboards, automation, student testing, AI-powered 3D builders, and question-answer generation.',
+      'Build LiveKit/WebRTC video conferencing with multi-video switching and multi-channel streaming to the LMS, YouTube, and Twitch, including independent one-click destination controls.',
+      'Engineer a Dockerized, Redis-backed video service for recording live classes; provision AWS EC2 and S3, configure Nginx and RDP access, and implement Jenkins CI/CD pipelines.',
     ],
-    stack: ['Python', 'Node.js', 'React', 'React Native', 'Docker'],
+    stack: ['FastAPI', 'Node.js', 'React', 'React Native', 'Redis', 'LiveKit', 'WebRTC', 'AWS', 'Docker', 'Jenkins'],
   },
   {
     company: 'WovvTech',
@@ -71,43 +75,63 @@ const experience = [
 const projects = [
   {
     index: '01',
-    title: 'AI-Powered Course Enrollment',
-    category: 'AI automation · Backend platform',
+    title: 'Multilingual Real Estate Voice Consultant',
+    category: 'Voice AI / Real-time systems',
     description:
-      'Backend APIs and automation workflows that simplify course discovery and enrollment operations.',
-    stack: ['Python', 'JavaScript', 'REST APIs', 'Automation'],
+      'A multilingual React voice interface and FastAPI WebSocket gateway with structured conversation state, ASR, silence detection, VAD, barge-in, and guarded Ollama Cloud responses.',
+    stack: ['React', 'FastAPI', 'WebSockets', 'Ollama Cloud', 'ASR', 'VAD'],
     accent: 'cyan',
-    image: '/assets/case-course-enrollment.webp',
-  },
-  {
-    index: '02',
-    title: 'Real-Time Chatbot System',
-    category: 'Conversational AI · Real-time systems',
-    description:
-      'A FastAPI-powered chatbot backend connected to a responsive interface for real-time communication.',
-    stack: ['FastAPI', 'Python', 'React', 'NLP'],
-    accent: 'violet',
     image: '/assets/case-chatbot.webp',
   },
   {
-    index: '03',
-    title: 'IoT Accessibility Tool',
-    category: 'Computer vision · Award-winning project',
+    index: '02',
+    title: 'Auto Job Resume Platform',
+    category: 'Agentic AI / Recruitment workspace',
     description:
-      'An object-detection system designed to support real-time environmental interaction and accessibility.',
-    stack: ['Python', 'Object detection', 'IoT', 'Computer vision'],
+      'An auditable job workspace with provider agents, local matching, guarded ATS document generation, recruiter research, scheduling, MCP integrations, and application tracking.',
+    stack: ['FastAPI', 'PostgreSQL', 'React', 'AI Agents', 'MCP', 'Ollama'],
+    accent: 'violet',
+    image: '/assets/archive-ui-studies.webp',
+  },
+  {
+    index: '03',
+    title: 'AI-Powered Course Enrollment Platform',
+    category: 'Education AI / RAG assistant',
+    description:
+      'Course-enrollment APIs and an AI study assistant that chunks chapter PDFs, creates vector embeddings, retrieves relevant context, and answers students’ questions.',
+    stack: ['Python', 'JavaScript', 'Embeddings', 'Vector search', 'RAG'],
     accent: 'amber',
-    image: '/assets/case-accessibility.webp',
+    image: '/assets/case-course-enrollment.webp',
   },
   {
     index: '04',
-    title: 'NLP Research Project',
-    category: 'Machine learning · Research',
+    title: 'Abusive & Offensive Text Classification',
+    category: 'NLP research / Model evaluation',
     description:
-      'Transformer-based NLP models with optimized training workflows for practical text-analysis tasks.',
-    stack: ['Transformers', 'Python', 'NLP', 'Model training'],
+      'Trained and evaluated four transformer architectures using a shared model across abusive and offensive content categories, with strategies designed to reduce catastrophic forgetting.',
+    stack: ['BERT', 'RoBERTa', 'ALBERT', 'DistilBERT', 'Python'],
     accent: 'blue',
     image: '/assets/case-nlp.webp',
+  },
+  {
+    index: '05',
+    title: 'PDF RAG Chatbot with Ollama',
+    category: 'Local AI / Document intelligence',
+    description:
+      'A FastAPI RAG chatbot that ingests PDFs, generates embeddings and vector representations, retrieves relevant context, and supports follow-up questions through a frontend interface.',
+    stack: ['FastAPI', 'Ollama', 'RAG', 'Embeddings', 'Vector search'],
+    accent: 'violet',
+    image: '/assets/archive-chatbot.webp',
+  },
+  {
+    index: '06',
+    title: 'Smart Vision Assistive Stick',
+    category: 'Computer vision / Assistive IoT',
+    description:
+      'An assistive stick using YOLO object detection for obstacles, ultrasonic distance sensing, and cellular emergency alerts—supported by a published research paper.',
+    stack: ['YOLO', 'Python', 'Ultrasonic sensor', 'Cellular IoT', 'Research'],
+    accent: 'amber',
+    image: '/assets/case-accessibility.webp',
   },
 ]
 
@@ -147,7 +171,9 @@ const skillGroups = [
   },
 ]
 
-function Navigation() {
+type Theme = 'light' | 'dark'
+
+function Navigation({ theme, onToggleTheme }: { theme: Theme; onToggleTheme: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
@@ -195,6 +221,15 @@ function Navigation() {
         </nav>
 
         <div className="toolbar-actions">
+          <button
+            className="toolbar-icon theme-toggle"
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+            title={`${theme === 'light' ? 'Dark' : 'Light'} mode`}
+          >
+            {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
+          </button>
           <a className="toolbar-icon" href="/assets/Kanishk-P-Resume.pdf" target="_blank" rel="noreferrer" aria-label="Open Kanishk's résumé" title="Résumé"><Download size={19} /></a>
           <button className="menu-button toolbar-icon" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen((open) => !open)}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
@@ -225,6 +260,28 @@ function ExpressiveDock() {
 }
 
 function App() {
+  const [activeProject, setActiveProject] = useState(0)
+  const [theme, setTheme] = useState<Theme>(() => {
+    const savedTheme = window.localStorage.getItem('portfolio-theme')
+    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    window.localStorage.setItem('portfolio-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    if (!window.location.hash) return
+    const id = window.location.hash.slice(1)
+    const timer = window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ block: 'start' })
+      document.querySelectorAll<HTMLElement>('.reveal').forEach((element) => element.classList.add('is-visible'))
+    }, 250)
+    return () => window.clearTimeout(timer)
+  }, [])
+
   useEffect(() => {
     const elements = Array.from(document.querySelectorAll<HTMLElement>('.reveal'))
     const observer = new IntersectionObserver(
@@ -235,44 +292,42 @@ function App() {
     return () => observer.disconnect()
   }, [])
 
-  useEffect(() => {
-    const cards = Array.from(document.querySelectorAll<HTMLElement>('.m3-depth'))
-    const cleanups = cards.map((card) => {
-      const move = (event: PointerEvent) => {
-        if (event.pointerType === 'touch') return
-        const rect = card.getBoundingClientRect()
-        const x = (event.clientX - rect.left) / rect.width
-        const y = (event.clientY - rect.top) / rect.height
-        card.style.setProperty('--rx', `${(0.5 - y) * 5}deg`)
-        card.style.setProperty('--ry', `${(x - 0.5) * 7}deg`)
-        card.style.setProperty('--mx', `${x * 100}%`)
-        card.style.setProperty('--my', `${y * 100}%`)
-      }
-      const leave = () => {
-        card.style.setProperty('--rx', '0deg')
-        card.style.setProperty('--ry', '0deg')
-      }
-      card.addEventListener('pointermove', move)
-      card.addEventListener('pointerleave', leave)
-      return () => {
-        card.removeEventListener('pointermove', move)
-        card.removeEventListener('pointerleave', leave)
-      }
-    })
-    return () => cleanups.forEach((cleanup) => cleanup())
-  }, [])
-
   return (
     <div className="site-shell">
-      <Navigation />
+      <Navigation theme={theme} onToggleTheme={() => setTheme((current) => current === 'light' ? 'dark' : 'light')} />
       <main>
         <ScrollHero />
+
+        <section className="globe-section" aria-labelledby="globe-title">
+          <div className="globe-section__inner section-wrap reveal">
+            <div className="globe-section__copy">
+              <p className="eyebrow"><span />Built without borders</p>
+              <h2 id="globe-title">From Coimbatore to the cloud.</h2>
+              <p>
+                I build systems designed to travel—multilingual interfaces, distributed APIs,
+                and AI products that connect people, data, and ideas across regions.
+              </p>
+              <div className="globe-coordinates">
+                <span>11.0168° N</span><span>76.9558° E</span><span>DRAG TO EXPLORE</span>
+              </div>
+            </div>
+            <div className="globe-stage">
+              <div className="globe-orbit globe-orbit--one" />
+              <div className="globe-orbit globe-orbit--two" />
+              <Globe theme={theme} />
+              <span className="globe-label globe-label--home">COIMBATORE / HOME</span>
+              <span className="globe-label globe-label--network">GLOBAL / NETWORK</span>
+            </div>
+          </div>
+        </section>
+
+        <ParticlePortrait />
 
         <section className="snapshot section-wrap" aria-label="Engineering snapshot">
           <div className="snapshot-intro reveal">
             <p className="eyebrow"><span />Engineering snapshot</p>
             <p className="snapshot-lead">
-              From financial ledgers to AI workflows, I turn complex requirements into dependable systems.
+              I work mostly on backend services, data-heavy products, and practical AI features.
             </p>
           </div>
           <div className="snapshot-grid">
@@ -296,8 +351,8 @@ function App() {
         <section id="experience" className="experience section-wrap">
           <SectionHeading
             eyebrow="Experience"
-            title="Building systems that carry real responsibility."
-            copy="Hands-on work across fintech infrastructure, application engineering, and dependable data pipelines."
+            title="What I’ve been working on."
+            copy="My recent work spans fintech backends, product development, cloud deployments, and data automation."
           />
           <div className="timeline">
             {experience.map((job, index) => (
@@ -322,31 +377,57 @@ function App() {
           <div className="section-wrap">
             <SectionHeading
               eyebrow="Selected work"
-              title="Projects shaped around useful outcomes."
-              copy="A selection of backend, AI, and accessibility work. Detailed architecture and live links will be added as each case study is documented."
+              title="Projects I’ve built and researched."
+              copy="Six projects across voice AI, recruitment automation, RAG, NLP research, education, and assistive technology."
             />
-            <div className="project-grid">
+            <div className="project-showcase reveal">
+              <div className="project-list" role="list" aria-label="Selected projects">
               {projects.map((project, index) => (
-                <article className={`project-card project-card--${project.accent} m3-depth reveal`} key={project.title} style={{ '--delay': `${(index % 2) * 100}ms` } as React.CSSProperties}>
-                  <div className="project-topline"><span>{project.index}</span><span>CASE STUDY</span></div>
-                  <div className="project-visual">
-                    <img src={project.image} alt={`3D concept artwork for ${project.title}`} loading="lazy" />
-                    <span className="project-image-shade" />
-                  </div>
-                  <p className="project-category">{project.category}</p>
-                  <h3>{project.title}</h3>
-                  <p>{project.description}</p>
-                  <div className="tag-list">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
-                </article>
+                <button
+                  type="button"
+                  role="listitem"
+                  className={`project-list-item ${activeProject === index ? 'is-active' : ''}`}
+                  key={project.title}
+                  onMouseEnter={() => setActiveProject(index)}
+                  onFocus={() => setActiveProject(index)}
+                  onClick={() => setActiveProject(index)}
+                  aria-pressed={activeProject === index}
+                >
+                  <span>{project.index}</span>
+                  <strong>{project.title}</strong>
+                  <small>{project.category}</small>
+                  <ArrowUpRight size={18} />
+                </button>
               ))}
+              </div>
+
+              <article className={`project-preview project-preview--${projects[activeProject].accent}`} aria-live="polite">
+                <div className="project-preview-image">
+                  <img
+                    key={projects[activeProject].image}
+                    src={projects[activeProject].image}
+                    alt={`${projects[activeProject].title} project cover`}
+                  />
+                  <span className="project-image-shade" />
+                  <span className="project-preview-number">{projects[activeProject].index}</span>
+                </div>
+                <div className="project-preview-copy">
+                  <p className="project-category">{projects[activeProject].category}</p>
+                  <h3>{projects[activeProject].title}</h3>
+                  <p>{projects[activeProject].description}</p>
+                  <div className="tag-list">
+                    {projects[activeProject].stack.map((item) => <span key={item}>{item}</span>)}
+                  </div>
+                </div>
+              </article>
             </div>
             <a className="text-link reveal" href="https://github.com/kanishk-rezol" target="_blank" rel="noreferrer">
               Explore more on GitHub <ArrowUpRight size={17} />
             </a>
 
             <div className="archive-heading reveal">
-              <div><p className="eyebrow"><span />From the old portfolio</p><h3>Creative code archive.</h3></div>
-              <p>Earlier experiments that shaped how I think about interfaces, APIs, data, and interactive experiences.</p>
+              <div><p className="eyebrow"><span />More work</p><h3>Additional projects.</h3></div>
+              <p>Projects covering frontend development, APIs, data analysis, and interactive web design.</p>
             </div>
             <div className="archive-grid">
               {archiveProjects.map((project, index) => (
@@ -362,8 +443,8 @@ function App() {
         <section id="stack" className="stack section-wrap">
           <SectionHeading
             eyebrow="Technical stack"
-            title="The tools behind the systems."
-            copy="I choose technologies for clarity, reliability, and maintainability—not for novelty."
+            title="Tools I use day to day."
+            copy="Grouped by where I use them rather than by arbitrary proficiency scores."
           />
           <div className="stack-grid">
             {skillGroups.map(({ icon: Icon, title, description, skills }, index) => (
@@ -381,16 +462,17 @@ function App() {
           <div className="section-wrap about-grid">
             <div className="about-copy reveal">
               <p className="eyebrow"><span />About me</p>
-              <h2>Curious by nature.<br />Reliable by design.</h2>
+              <h2>A little about me.</h2>
               <p>
-                I’m a software engineer based in Chennai, focused on backend systems, cloud infrastructure, and AI-powered products. My work has moved from data automation and application development into financial microservices—giving me a practical view of how data, infrastructure, and product decisions connect.
+                I’m a software engineer based in Chennai. I started with data automation and application development, and now spend most of my time building backend services for financial products.
               </p>
               <p>
-                I enjoy untangling complex workflows, designing clean service boundaries, and making systems easier to operate. I’m currently open to opportunities across Backend, AI, Infrastructure, and Cloud Engineering.
+                I enjoy debugging difficult workflows, improving service boundaries, and making software easier to operate. I’m interested in backend, AI, infrastructure, and cloud engineering roles.
               </p>
               <div className="location"><MapPin size={18} />Chennai, Tamil Nadu, India</div>
             </div>
-            <div className="credential-list">
+            <div className="about-side">
+              <div className="credential-list">
               <article className="credential reveal">
                 <GraduationCap size={24} />
                 <div><span>2022 — 2025</span><h3>B.E. Computer Science</h3><p>Kongu Engineering College, Erode</p></div>
@@ -403,6 +485,7 @@ function App() {
                 <Award size={24} />
                 <div><span>Achievement</span><h3>Best Project Award</h3><p>IoT Accessibility System</p></div>
               </article>
+              </div>
             </div>
           </div>
         </section>
@@ -412,9 +495,9 @@ function App() {
         <section id="contact" className="contact section-wrap">
           <div className="contact-panel reveal">
             <div className="contact-glow" />
-            <p className="eyebrow"><span />Let's build something useful</p>
-            <h2>Have a hard problem<br />worth solving?</h2>
-            <p className="contact-copy">I’m open to backend, AI, infrastructure, and cloud engineering opportunities.</p>
+            <p className="eyebrow"><span />Contact</p>
+            <h2>Let’s talk.</h2>
+            <p className="contact-copy">If you’re hiring for backend, AI, infrastructure, or cloud work, I’d be happy to hear from you.</p>
             <div className="contact-actions">
               <a className="button button--primary" href="mailto:kanishkpalanisamy002@gmail.com">Start a conversation <Mail size={18} /></a>
               <a className="button button--ghost" href="/assets/Kanishk-P-Resume.pdf" target="_blank" rel="noreferrer">View résumé <Download size={18} /></a>
