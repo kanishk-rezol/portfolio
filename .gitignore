@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Local source resume; deployed copy lives in public/assets.
+Kanishk_P.pdf
