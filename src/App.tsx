@@ -72,29 +72,53 @@ const experience = [
   },
 ]
 
-const projects = [
+type Project = {
+  index: string
+  title: string
+  category: string
+  description: string
+  stack: string[]
+  accent: string
+  image: string
+  href?: string
+}
+
+const projects: Project[] = [
   {
     index: '01',
+    title: 'Arreena',
+    category: 'WebRTC / SFU infrastructure',
+    description:
+      'An enterprise-grade video conferencing platform with a custom Python SFU, FastAPI control plane, anonymous Snowflake-ID sessions, Coturn traversal, and real-time WebSocket chat.',
+    stack: ['WebRTC', 'Python', 'aiortc', 'FastAPI', 'React', 'TypeScript', 'Coturn'],
+    accent: 'blue',
+    image: '/assets/project-arreena.webp',
+    href: 'https://github.com/kanishk-rezol/Arreena',
+  },
+  {
+    index: '02',
     title: 'Multilingual Real Estate Voice Consultant',
     category: 'Voice AI / Real-time systems',
     description:
       'A multilingual React voice interface and FastAPI WebSocket gateway with structured conversation state, ASR, silence detection, VAD, barge-in, and guarded Ollama Cloud responses.',
     stack: ['React', 'FastAPI', 'WebSockets', 'Ollama Cloud', 'ASR', 'VAD'],
     accent: 'cyan',
-    image: '/assets/case-chatbot.webp',
-  },
-  {
-    index: '02',
-    title: 'Auto Job Resume Platform',
-    category: 'Agentic AI / Recruitment workspace',
-    description:
-      'An auditable job workspace with provider agents, local matching, guarded ATS document generation, recruiter research, scheduling, MCP integrations, and application tracking.',
-    stack: ['FastAPI', 'PostgreSQL', 'React', 'AI Agents', 'MCP', 'Ollama'],
-    accent: 'violet',
-    image: '/assets/archive-ui-studies.webp',
+    image: '/assets/project-voice-agent.webp',
+    href: 'https://github.com/kanishk-rezol/Voice_agent',
   },
   {
     index: '03',
+    title: 'Auto Job Resume Platform',
+    category: 'Agentic AI / Recruitment workspace',
+    description:
+      'A multi-agent recruitment platform that coordinates job discovery, resume matching, guarded ATS document generation, recruiter research, scheduling, MCP integrations, and application tracking.',
+    stack: ['FastAPI', 'PostgreSQL', 'React', 'Multi-agent AI', 'MCP', 'Ollama'],
+    accent: 'violet',
+    image: '/assets/project-auto-resume.webp',
+    href: 'https://github.com/kanishk-rezol/auto_job_resume',
+  },
+  {
+    index: '04',
     title: 'AI-Powered Course Enrollment Platform',
     category: 'Education AI / RAG assistant',
     description:
@@ -104,7 +128,7 @@ const projects = [
     image: '/assets/case-course-enrollment.webp',
   },
   {
-    index: '04',
+    index: '05',
     title: 'Abusive & Offensive Text Classification',
     category: 'NLP research / Model evaluation',
     description:
@@ -114,7 +138,7 @@ const projects = [
     image: '/assets/case-nlp.webp',
   },
   {
-    index: '05',
+    index: '06',
     title: 'PDF RAG Chatbot with Ollama',
     category: 'Local AI / Document intelligence',
     description:
@@ -124,7 +148,7 @@ const projects = [
     image: '/assets/archive-chatbot.webp',
   },
   {
-    index: '06',
+    index: '07',
     title: 'Smart Vision Assistive Stick',
     category: 'Computer vision / Assistive IoT',
     description:
@@ -378,7 +402,7 @@ function App() {
             <SectionHeading
               eyebrow="Selected work"
               title="Projects I’ve built and researched."
-              copy="Six projects across voice AI, recruitment automation, RAG, NLP research, education, and assistive technology."
+              copy="Seven projects across real-time communications, voice AI, multi-agent recruitment automation, RAG, NLP research, education, and assistive technology."
             />
             <div className="project-showcase reveal">
               <div className="project-list" role="list" aria-label="Selected projects">
@@ -418,6 +442,11 @@ function App() {
                   <div className="tag-list">
                     {projects[activeProject].stack.map((item) => <span key={item}>{item}</span>)}
                   </div>
+                  {projects[activeProject].href && (
+                    <a className="project-repo-link" href={projects[activeProject].href} target="_blank" rel="noreferrer">
+                      View repository <Github size={16} /><ArrowUpRight size={15} />
+                    </a>
+                  )}
                 </div>
               </article>
             </div>

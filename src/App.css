@@ -536,6 +536,24 @@
   line-height: 1.72;
 }
 .project-preview-copy .tag-list { margin-top: 24px; }
+.project-repo-link {
+  width: fit-content;
+  min-height: 42px;
+  margin-top: 26px;
+  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid color-mix(in srgb, var(--project-accent) 48%, transparent);
+  border-radius: 7px;
+  color: var(--project-accent);
+  font: 500 10px var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+.project-repo-link:hover { color: #fff; background: color-mix(in srgb, var(--project-accent) 18%, transparent); transform: translateY(-2px); }
+.project-repo-link:focus-visible { outline: 2px solid var(--project-accent); outline-offset: 3px; }
 
 @media (max-width: 900px) {
   .project-showcase { grid-template-columns: 1fr; }
