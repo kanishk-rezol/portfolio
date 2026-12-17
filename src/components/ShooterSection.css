@@ -1,0 +1,945 @@
+.shooter-section {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 88px 80px;
+}
+.shooter-section.is-immersed {
+  z-index: 45;
+  background: transparent !important;
+}
+.game-immersed-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.game-immersed-backdrop.is-visible {
+  opacity: 1;
+}
+.game-immersed-backdrop.is-zombie {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(9, 15, 20, 0.92) 0%,
+      rgba(9, 15, 20, 0.72) 32%,
+      rgba(9, 15, 20, 0.28) 68%,
+      rgba(9, 15, 20, 0.14) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(7, 12, 16, 0.5) 0%,
+      transparent 24%,
+      transparent 74%,
+      rgba(7, 12, 16, 0.7) 100%
+    ),
+    url('/assets/iron-outpost/storm-panorama.png') center 55% / cover no-repeat;
+}
+.game-immersed-backdrop.is-racing {
+  --race-accent: #edac64;
+  background:
+    radial-gradient(circle at 76% 42%, color-mix(in srgb, var(--race-accent) 26%, transparent), transparent 54%),
+    radial-gradient(circle at 20% 80%, color-mix(in srgb, var(--race-accent) 10%, transparent), transparent 50%),
+    linear-gradient(125deg, #070e14 0%, #0d1922 52%, #070d12 100%);
+}
+.racing-art--fullscreen .racing-art-map {
+  right: 4vw;
+  width: min(46vw, 620px);
+  opacity: 0.42;
+}
+.shooter-section .game-selector-bar,
+.shooter-section .shooter-card {
+  position: relative;
+  z-index: 2;
+}
+.shooter-section.is-immersed .game-selector-bar {
+  align-self: flex-start;
+  border-color: rgba(210, 235, 231, 0.22);
+  background: rgba(10, 17, 22, 0.86);
+}
+.shooter-section.is-immersed .game-selector-tab {
+  color: #b4c4c4;
+}
+.shooter-section.is-immersed .game-selector-tab small {
+  color: #849a98 !important;
+}
+.shooter-section.is-immersed .game-selector-tab.is-active {
+  background: #17272e;
+  color: #ffffff;
+  border-color: rgba(103, 234, 219, 0.42);
+}
+.shooter-section.is-immersed .shooter-card {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.shooter-section.is-immersed .shooter-art,
+.shooter-section.is-immersed .shooter-card > .racing-art {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.shooter-section.is-immersed .shooter-intro {
+  padding-inline: clamp(4px, 1.5vw, 18px);
+}
+.shooter-card { position: relative; overflow: hidden; min-height: 500px; border-radius: 24px; background: #101b22; color: #e8f4f6; display: flex; align-items: center; isolation: isolate; }
+.shooter-intro { position: relative; z-index: 1; padding: clamp(28px,6vw,76px); max-width: 640px; }
+.shooter-intro .eyebrow { color: #8ed4cc; }
+.shooter-intro h2 { font-size: clamp(58px,9vw,116px); line-height: .84; letter-spacing: -.075em; font-weight: 900; margin: 24px 0; }
+.shooter-intro h2 span { color: #edac64; }
+.shooter-intro > p:not(.eyebrow) { color: #d2dce0; max-width: 370px; line-height: 1.7; }
+.shooter-launch-row { display: flex; align-items: center; flex-wrap: wrap; gap: 15px; margin: 28px 0 15px; }
+.shooter-launch { display: flex; align-items: center; gap: 12px; background: #edac64; color: #251b16; border: 0; padding: 15px 24px; font-weight: 800; cursor: pointer; border-radius: 3px; }
+.shooter-launch:hover { background: #ffe1ba; }
+.shooter-intro small { font: 10px var(--mono); letter-spacing: .08em; color: #afc0c7; }
+.shooter-art { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(90deg,#0d151c 5%,#0d151cee 28%,#0d151c4a 65%,#0d151c18),url('/assets/iron-outpost/storm-panorama.png') center 55% / cover; }
+.shooter-card-label { position: absolute; bottom: 26px; right: 26px; font: 10px var(--mono); letter-spacing: .12em; color: #dbe9ef; }
+.shooter-card-label span { display: inline-block; height: 7px; width: 7px; margin-right: 5px; background: #edac64; }
+.shooter-quality { display: inline-flex; flex-direction: column; gap: 5px; align-items: flex-start; font: 10px var(--mono); color: #becbd0; text-transform: uppercase; letter-spacing: .12em; }
+.shooter-quality select { font: 12px var(--mono); color: white; border: 1px solid #74868b; padding: 8px 26px 8px 8px; background: #16242b; border-radius: 2px; cursor: pointer; }
+.shooter-overlay { position: fixed; inset: 0; z-index: 2147483647; background: #101820; color: #f0f8f8; overflow: hidden; touch-action: none; user-select: none; font-family: var(--mono); outline: none; }
+.shooter-stage { position: absolute; inset: 0; touch-action: none; }
+.shooter-stage canvas { display: block; width: 100%; height: 100%; }
+.shooter-top,.shooter-bottom { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 12px; padding: clamp(12px,2.5vw,28px); pointer-events: none; text-shadow: 0 2px 7px #000; }
+.shooter-top { top: 0; background: linear-gradient(#09141d91,transparent); }
+.shooter-top > div { flex: 1; }
+.shooter-top b,.shooter-top small,.shooter-bottom small { display: block; letter-spacing: .11em; }
+.shooter-top b { font-size: 14px; }
+.shooter-top b span { color: #eab07c; }
+.shooter-top small,.shooter-bottom small { font-size: 10px; color: #c9dce0; margin-top: 5px; }
+.shooter-top button,.shooter-touch button { pointer-events: auto; display: grid; place-items: center; background: #10242cbb; color: white; border: 1px solid #b8c9ce88; border-radius: 3px; min-width: 44px; min-height: 44px; cursor: pointer; }
+.shooter-objective { position: absolute; top: 11%; text-align: center; left: 15%; right: 15%; pointer-events: none; text-shadow: 0 2px 6px #000; }
+.shooter-objective span { display: inline-flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: .15em; }
+.shooter-objective i { width: 4px; height: 4px; background: #edac64; transform: rotate(45deg); }
+.shooter-objective strong { display: block; color: #edac64; font-size: 11px; font-weight: 500; letter-spacing: .16em; margin-top: 7px; }
+.shooter-crosshair { position: absolute; top: 50%; left: 50%; width: 28px; height: 28px; transform: translate(-50%,-50%); pointer-events: none; filter: drop-shadow(0 0 2px #000); }
+.shooter-crosshair i { position: absolute; background: #e1ffffd9; width: 7px; height: 1px; top: 50%; left: 0; }
+.shooter-crosshair i:nth-child(2) { left: auto; right: 0; }
+.shooter-crosshair i:nth-child(3),.shooter-crosshair i:nth-child(4) { width: 1px; height: 7px; top: 0; left: 50%; }
+.shooter-crosshair i:nth-child(4) { top: auto; bottom: 0; }
+.shooter-crosshair b { position: absolute; top: 50%; left: 50%; width: 2px; height: 2px; background: #fff; transform: translate(-50%,-50%); }
+.shooter-crosshair.is-aiming i { opacity: .28; }
+.shooter-hitmarker { position: absolute; top: 50%; left: 50%; font: 36px/1 var(--mono); color: #fff; transform: translate(-50%,-50%); text-shadow: 0 0 6px #ffad6a; pointer-events: none; }
+.shooter-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 35%, #d2381d55 72%, #cc331eaa); pointer-events: none; }
+.shooter-bottom { bottom: 24px; justify-content: space-between; background: linear-gradient(transparent,#07111785); align-items: flex-end; }
+.shooter-bottom strong { display: block; font-size: clamp(27px,4.5vw,55px); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.shooter-bottom strong span { font-size: .43em; color: #b9d2da; }
+.shooter-ammo { text-align: right; }
+.shooter-health { width: 142px; height: 5px; background: #34464ec9; margin-top: 8px; }
+.shooter-health i { display: block; height: 100%; background: #8dd8c7; }
+.shooter-hints { position: absolute; bottom: 11px; left: 10px; right: 10px; text-align: center; font-size: 10px; color: #d2e3e7; text-shadow: 0 2px 6px #000; pointer-events: none; }
+.shooter-touch { position: absolute; inset: 0; pointer-events: none; }
+.shooter-stick { position: absolute; left: 22px; bottom: 112px; width: 116px; height: 116px; border-radius: 50%; border: 2px solid #ceeeee80; background: #0b151d66; display: grid; place-items: center; pointer-events: auto; touch-action: none; }
+.shooter-stick i { width: 48px; height: 48px; background: #b5dce588; border-radius: 50%; border: 1px solid #e0ffff; pointer-events: none; }
+.shooter-touch-actions { position: absolute; bottom: 110px; right: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.shooter-touch-actions button { font-size: 10px; padding: 8px; touch-action: none; }
+.shooter-touch-actions .shooter-fire { min-height: 58px; background: #a7533199; border-color: #ffc088; }
+.shooter-touch-actions .is-active { background: #73b5b480; }
+.shooter-menu { position: absolute; inset: 0; background: #08141cbd; display: grid; place-items: center; padding: 20px; text-align: center; }
+.shooter-menu > div { max-width: 450px; width: 100%; max-height: 92vh; overflow-y: auto; padding: clamp(20px,4vw,35px); border: 1px solid #71969e; background: #10212aee; box-shadow: 0 12px 60px #0005; }
+.shooter-menu h2 { font-size: clamp(26px,5vw,49px); color: #edac64; margin: 12px 0; line-height: 1.05; font-weight: 800; }
+.shooter-menu p { color: #bed5db; font-size: 13px; line-height: 1.6; margin-bottom: 18px; }
+.shooter-menu .shooter-quality { align-items: center; margin-bottom: 12px; }
+.shooter-menu button { display: block; width: 100%; padding: 13px; margin-top: 10px; border: 1px solid #9ab8bf; background: #192d37; color: white; cursor: pointer; font-size: 12px; }
+.shooter-menu button:first-of-type { background: #edac64; color: #251b16; font-weight: 800; border-color: #edac64; }
+.shooter-loading { background: linear-gradient(#091820b0,#091820c9),url('/assets/iron-outpost/storm-panorama.png') center / cover; }
+.shooter-loadbar { height: 4px; background: #40515a; margin: 24px 0; overflow: hidden; }
+.shooter-loadbar i { display: block; width: 36%; height: 100%; background: #edac64; animation: shooter-load 1.4s infinite ease-in-out; }
+@keyframes shooter-load { from { transform: translateX(-100%); } to { transform: translateX(380%); } }
+@media(max-width: 600px) { .shooter-card-label { display: none; } .shooter-intro { padding: 32px 24px; } .shooter-card { min-height: 420px; } .shooter-art { background-position: 60%; } .shooter-bottom { bottom: 13px; } .shooter-health { width: 100px; } .shooter-objective { top: 14%; } }
+@media(max-height: 430px) { .shooter-stick,.shooter-touch-actions { bottom: 62px; } .shooter-stick { width: 94px; height: 94px; } .shooter-bottom { bottom: 0; padding: 9px 18px; } .shooter-objective { top: 15%; } .shooter-menu > div { padding: 15px; } .shooter-menu h2 { margin: 8px 0; } .shooter-menu p { margin-bottom: 7px; } }
+.shooter-scope { position:absolute; inset:0; pointer-events:none; display:grid; place-items:center; background:radial-gradient(circle at center, transparent 0, transparent calc(min(39vh,39vw) - 10px), #12191e calc(min(39vh,39vw) - 3px), #080d12f5 min(39vh,39vw), #070b0eee 100%); }
+.shooter-scope > div { position:relative; width:min(78vh,78vw); aspect-ratio:1; border:7px solid #475153; border-radius:50%; box-shadow:inset 0 0 22px 6px #17262e; }
+.shooter-scope i,.shooter-scope b { position:absolute; top:50%; left:50%; width:92%; height:1px; transform:translate(-50%,-50%); background:#162423a8; }
+.shooter-scope b { width:1px; height:92%; }
+.shooter-scope span { position:absolute; top:50%; left:50%; width:5px; height:5px; border-radius:50%; transform:translate(-50%,-50%); background:#ff7144; box-shadow:0 0 5px #ff7144; }
+.shooter-touch-actions { grid-template-columns:repeat(2,minmax(58px,1fr)); }
+.shooter-touch-actions .shooter-fire { min-height:50px; }
+@media(max-height:430px){ .shooter-touch-actions{ gap:4px; bottom:65px; } .shooter-touch-actions button{min-height:36px;padding:5px;} .shooter-touch-actions .shooter-fire{min-height:40px;} }
+@media(max-height:430px){
+  .shooter-stick,.shooter-touch-actions { bottom: 88px; }
+  .shooter-touch-actions { grid-template-columns:repeat(3,minmax(48px,1fr)); }
+  .shooter-touch-actions button { min-height: 42px; padding: 4px; }
+  .shooter-touch-actions .shooter-fire { min-height: 42px; }
+  .shooter-bottom { padding: 8px 16px; }
+  .shooter-bottom small { font-size: 9px; }
+}
+
+/* Pistol 3D reflex sight hides the flat 2D crosshair arms */
+.shooter-crosshair.is-pistol-ads i,
+.shooter-crosshair.is-pistol-ads b {
+  opacity: 0;
+}
+
+/* Preserve readable light typography inside the dark game cards regardless of site theme */
+#game .shooter-card h2 {
+  color: #f2f7f6 !important;
+}
+#game .shooter-card .eyebrow {
+  color: var(--race-accent, #8ed4cc) !important;
+}
+#game .shooter-card .eyebrow span {
+  background: var(--race-accent, #8ed4cc) !important;
+}
+#game .shooter-intro > p:not(.eyebrow) {
+  color: #d2dce0 !important;
+}
+#game .shooter-intro > small {
+  color: #afc0c7 !important;
+}
+
+/* Game selection bar above the card */
+.game-selector-bar {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+}
+[data-theme='dark'] .game-selector-bar {
+  border-color: rgba(210, 235, 231, 0.14);
+  background: rgba(18, 25, 27, 0.86);
+}
+
+.game-selector-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #495654;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.game-selector-tab span {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.game-selector-tab small {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #707e7c !important;
+}
+.game-selector-tab:hover {
+  background: rgba(22, 118, 109, 0.08);
+  color: #162220;
+}
+.game-selector-tab.is-active {
+  border-color: rgba(22, 118, 109, 0.25);
+  background: #101b22;
+  color: #f2f7f6;
+}
+.game-selector-tab.is-active svg {
+  color: #edac64;
+}
+.game-selector-tab.is-active small {
+  color: #9dc5c0 !important;
+}
+
+[data-theme='dark'] .game-selector-tab {
+  color: #a9b6b4;
+}
+[data-theme='dark'] .game-selector-tab:hover {
+  background: rgba(103, 234, 219, 0.09);
+  color: #ffffff;
+}
+[data-theme='dark'] .game-selector-tab.is-active {
+  border-color: rgba(103, 234, 219, 0.35);
+  background: #19262a;
+  color: #ffffff;
+}
+
+/* Racing launcher card */
+.shooter-card--racing {
+  --race-accent: #edac64;
+  background:
+    radial-gradient(circle at 82% 28%, color-mix(in srgb, var(--race-accent) 22%, transparent), transparent 48%),
+    linear-gradient(125deg, #0b1318 0%, #101c24 55%, #0c1318 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.shooter-card--racing .shooter-intro--racing {
+  max-width: 780px;
+}
+.shooter-card--racing h2 span {
+  color: var(--race-accent);
+}
+.shooter-launch--racing {
+  background: var(--race-accent);
+  color: #11181c;
+}
+.shooter-launch--racing:hover {
+  filter: brightness(1.08);
+  background: var(--race-accent);
+}
+.shooter-card--racing .shooter-card-label span {
+  background: var(--race-accent);
+}
+
+.racing-art {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.racing-art::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(90deg, transparent 20%, black 90%);
+}
+.racing-art-map {
+  position: absolute;
+  right: 3%;
+  top: 50%;
+  width: min(46%, 430px);
+  transform: translateY(-50%);
+  opacity: 0.48;
+}
+.racing-art-track-glow {
+  fill: none;
+  stroke: var(--race-accent);
+  stroke-width: 5;
+  opacity: 0.24;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.racing-art-track {
+  fill: none;
+  stroke: var(--race-accent);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.racing-setup {
+  display: grid;
+  gap: 14px;
+  margin-top: 22px;
+}
+.racing-picker-group {
+  display: grid;
+  gap: 7px;
+}
+.racing-picker-label {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #9bb1b6;
+}
+.racing-map-grid,
+.racing-diff-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.racing-map-pill,
+.racing-diff-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  background: rgba(8, 15, 20, 0.68);
+  color: #d6e2e4;
+  text-align: left;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+.racing-map-pill:hover,
+.racing-diff-pill:hover {
+  border-color: color-mix(in srgb, var(--race-accent) 60%, transparent);
+  transform: translateY(-1px);
+}
+.racing-map-pill.is-active,
+.racing-diff-pill.is-active {
+  border-color: var(--race-accent);
+  background: color-mix(in srgb, var(--race-accent) 16%, rgba(8, 15, 20, 0.9));
+}
+.racing-map-pill strong,
+.racing-diff-pill strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #f4f8f8;
+}
+.racing-map-pill small,
+.racing-diff-pill small {
+  font: 500 9px var(--mono) !important;
+  color: #98aeb3 !important;
+  letter-spacing: 0.04em;
+}
+.racing-map-pill.is-active small,
+.racing-diff-pill.is-active small {
+  color: var(--race-accent) !important;
+}
+
+/* Racing fullscreen overlay HUD */
+.racing-top b span {
+  color: #67eadb;
+}
+.racing-speed-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 52%, transparent 54%, rgba(103, 234, 219, 0.08) 84%, rgba(9, 18, 28, 0.34) 100%);
+  transition: opacity 220ms ease;
+}
+.racing-overlay.is-highspeed .racing-speed-fx {
+  opacity: 1;
+}
+.racing-countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.racing-countdown span {
+  font-size: clamp(72px, 14vw, 150px);
+  font-weight: 900;
+  color: #edac64;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.72);
+  letter-spacing: -0.04em;
+}
+.racing-wrong-way {
+  position: absolute;
+  top: 14%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 1px solid #ff6248;
+  border-radius: 6px;
+  background: rgba(165, 26, 18, 0.85);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  pointer-events: none;
+}
+
+.racing-minimap {
+  position: absolute;
+  top: 84px;
+  right: clamp(12px, 2.5vw, 28px);
+  width: clamp(106px, 14vw, 148px);
+  height: clamp(106px, 14vw, 148px);
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 12px;
+  background: rgba(9, 16, 22, 0.72);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+.racing-minimap svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.racing-minimap-path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.34);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.racing-bottom {
+  bottom: 24px;
+}
+.racing-telemetry-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 24px;
+}
+.racing-pos-block strong span {
+  font-size: 0.44em;
+}
+.racing-lap-block {
+  display: grid;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+.racing-times {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11px;
+  color: #d6eaed;
+  font-variant-numeric: tabular-nums;
+}
+
+.racing-telemetry-right {
+  text-align: right;
+  margin-left: auto;
+}
+.racing-badges {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 20px;
+  margin-bottom: 4px;
+}
+.racing-badge {
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.racing-badge.is-drift {
+  background: rgba(237, 172, 100, 0.25);
+  border: 1px solid #edac64;
+  color: #ffd39b;
+}
+.racing-badge.is-nitro {
+  background: rgba(103, 234, 219, 0.25);
+  border: 1px solid #67eadb;
+  color: #9ff8ee;
+}
+.racing-badge.is-drafting {
+  background: rgba(56, 189, 248, 0.24);
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+.racing-badge.is-offtrack {
+  background: rgba(255, 98, 72, 0.24);
+  border: 1px solid #ff6248;
+  color: #ffc2b8;
+}
+
+.racing-speed-row {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.racing-gear-pill {
+  padding: 3px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 5px;
+  background: rgba(10, 17, 24, 0.78);
+  color: #edac64;
+  font: 800 13px/1 var(--mono);
+  letter-spacing: 0.08em;
+}
+.racing-rpm-wrap {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+.racing-rpm-bar {
+  width: 156px;
+  height: 5px;
+  background: rgba(34, 46, 54, 0.85);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.racing-rpm-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #4ade80 0%, #facc15 65%, #f97316 88%, #ef4444 100%);
+  transition: width 60ms linear;
+}
+.racing-rpm-bar i.is-redline {
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+}
+
+.racing-nitro-wrap {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+  margin-top: 6px;
+}
+.racing-nitro-wrap small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 0;
+}
+.racing-nitro-bar {
+  width: 156px;
+  height: 6px;
+  background: rgba(52, 70, 78, 0.78);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.racing-nitro-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #35d6c5, #7bf7ff);
+}
+
+.racing-touch {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.racing-touch-steer,
+.racing-touch-pedals {
+  position: absolute;
+  bottom: 106px;
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+.racing-touch-steer {
+  left: 18px;
+}
+.racing-touch-pedals {
+  right: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(56px, 1fr));
+}
+.racing-touch button {
+  min-width: 58px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border: 1px solid #b8c9ce88;
+  border-radius: 6px;
+  background: #10242cbb;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  touch-action: none;
+  cursor: pointer;
+}
+.racing-touch button.is-gas {
+  background: rgba(53, 214, 197, 0.34);
+  border-color: #67eadb;
+}
+.racing-touch button.is-nitro {
+  background: rgba(237, 172, 100, 0.3);
+  border-color: #edac64;
+}
+
+.racing-menu-card {
+  max-width: 500px !important;
+}
+.racing-standings {
+  display: grid;
+  gap: 6px;
+  margin: 14px 0 18px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(7, 14, 19, 0.72);
+  text-align: left;
+}
+.racing-standings-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  color: #edac64;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.racing-standing-row {
+  display: grid;
+  grid-template-columns: 32px 10px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #cde0e4;
+}
+.racing-standing-row.is-player {
+  background: rgba(103, 234, 219, 0.14);
+  color: #ffffff;
+  font-weight: 700;
+}
+.racing-standing-row i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.racing-standing-row small {
+  color: #9cb4ba;
+  font-variant-numeric: tabular-nums;
+}
+
+.racing-menu-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 8px;
+}
+.racing-menu-selects .shooter-quality {
+  align-items: stretch;
+  margin-bottom: 0;
+}
+.racing-menu-selects select {
+  width: 100%;
+}
+
+@media (max-width: 780px) {
+  .racing-map-grid,
+  .racing-diff-row,
+  .racing-menu-selects {
+    grid-template-columns: 1fr;
+  }
+  .racing-art-map {
+    width: 72%;
+    right: -12%;
+    opacity: 0.24;
+  }
+  .racing-minimap {
+    width: 88px;
+    height: 88px;
+    top: 76px;
+  }
+  .racing-telemetry-left {
+    gap: 14px;
+  }
+  .racing-rpm-bar,
+  .racing-nitro-bar {
+    width: 108px;
+  }
+}
+
+/* Racing Play-Style Tabs & Same-Network Host/Join Lobby */
+.racing-play-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.racing-play-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  background: rgba(8, 15, 20, 0.72);
+  color: #c5d6d9;
+  font: 600 12px var(--mono);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+.racing-play-tab:hover {
+  border-color: color-mix(in srgb, var(--race-accent) 60%, transparent);
+  color: #ffffff;
+}
+.racing-play-tab.is-active {
+  border-color: var(--race-accent);
+  background: color-mix(in srgb, var(--race-accent) 20%, rgba(8, 15, 20, 0.92));
+  color: #ffffff;
+}
+
+.racing-mp-panel {
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(6, 12, 17, 0.78);
+  backdrop-filter: blur(10px);
+}
+.racing-mp-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+.racing-mp-field {
+  display: grid;
+  gap: 5px;
+}
+.racing-mp-field > span {
+  font: 500 10px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #9cb2b7;
+}
+.racing-mp-field input[type='text'] {
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(12, 22, 29, 0.9);
+  color: #ffffff;
+  font: 700 14px var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.racing-mp-field input[type='text']:focus {
+  outline: 2px solid var(--race-accent);
+  outline-offset: 1px;
+}
+.racing-mp-code-row {
+  display: flex;
+  gap: 6px;
+}
+.racing-mp-icon-btn {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  background: rgba(16, 28, 36, 0.9);
+  color: #d6e4e7;
+  cursor: pointer;
+}
+.racing-mp-icon-btn:hover {
+  border-color: var(--race-accent);
+  color: var(--race-accent);
+}
+.racing-mp-actions {
+  display: grid;
+  gap: 8px;
+}
+.racing-mp-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 11px var(--mono);
+  color: #c2d4d8;
+  cursor: pointer;
+}
+.racing-mp-check input {
+  accent-color: var(--race-accent);
+}
+.racing-mp-connect-btn {
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--race-accent);
+  color: #10171b;
+  font: 800 12px var(--mono);
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.racing-mp-connect-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.racing-mp-lobby {
+  display: grid;
+  gap: 10px;
+}
+.racing-mp-lobby-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.racing-mp-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 1px solid var(--race-accent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--race-accent) 16%, rgba(10, 17, 23, 0.92));
+}
+.racing-mp-code-badge small {
+  font: 600 9px var(--mono);
+  color: #b7cbcf;
+}
+.racing-mp-code-badge strong {
+  font: 800 18px var(--mono);
+  letter-spacing: 0.18em;
+  color: #ffffff;
+}
+.racing-mp-code-badge button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--race-accent);
+  cursor: pointer;
+}
+.racing-mp-meta {
+  display: grid;
+  gap: 2px;
+  margin-right: auto;
+}
+.racing-mp-meta span {
+  font: 700 11px var(--mono);
+  color: #67eadb;
+}
+.racing-mp-meta small {
+  font: 500 10px var(--mono);
+  color: #a9bec3;
+}
+.racing-mp-leave {
+  padding: 6px 12px;
+  border: 1px solid rgba(255, 110, 90, 0.45);
+  border-radius: 6px;
+  background: rgba(180, 42, 32, 0.2);
+  color: #ffd0c7;
+  font: 600 11px var(--mono);
+  cursor: pointer;
+}
+.racing-mp-lan-hint {
+  font: 500 11px var(--mono);
+  color: #bad0d4;
+}
+.racing-mp-lan-hint code {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #67eadb;
+}
+.racing-mp-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.racing-mp-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 11px var(--mono);
+  color: #ecf5f6;
+}
+.racing-mp-player i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.racing-mp-player small {
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(237, 172, 100, 0.22);
+  color: #edac64;
+  font-size: 9px;
+}
+.racing-mp-error {
+  margin: 8px 0 0;
+  font: 600 11px var(--mono);
+  color: #ff9a8a !important;
+}
+.racing-waiting-pill {
+  padding: 13px 18px;
+  border: 1px solid rgba(103, 234, 219, 0.35);
+  border-radius: 6px;
+  background: rgba(12, 26, 32, 0.85);
+  color: #9ff8ee;
+  font: 600 12px var(--mono);
+}

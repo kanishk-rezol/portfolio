@@ -27,9 +27,10 @@ import {
 import ScrollHero from './components/ScrollHero'
 import PortfolioTerminal from './components/PortfolioTerminal'
 import { Globe } from './components/Globe'
-import ParticlePortrait from './components/ParticlePortrait'
+// import ParticlePortrait from './components/ParticlePortrait'
 import MiniMeOverlay from './components/MiniMeOverlay'
 import { PetEngine } from './minime/pet'
+import ShooterSection from './components/ShooterSection'
 import './App.css'
 
 const experience = [
@@ -623,7 +624,8 @@ function App() {
           onTerminalFocus={handleTerminalFocus}
         />
 
-        <ParticlePortrait />
+        {/* <ParticlePortrait /> */}
+        <ShooterSection />
 
         <section id="contact" className="contact section-wrap">
           <div className="contact-panel reveal" data-minime-perch="contact-panel">
