@@ -105,7 +105,7 @@ export default function PortfolioTerminal({
         output(files['skills.txt'])
         break
       case 'experience':
-        output('● STITCH · Backend Engineer · Dec 2025 — Present\n  Go microservices, fintech APIs, PostgreSQL, ClickHouse, GCP\n\n● HAWC · Application Developer · Jul 2025 — Present\n  Python, Node.js, React, React Native, Docker\n\n● WOVVTECH · Data Science Intern · Jun — Nov 2025\n  Python scraping, automation, and data pipelines')
+        output('● STITCH · Backend Engineer · Dec 2025 — Present\n  Go microservices, fintech APIs, PostgreSQL, ClickHouse, GCP\n\n● HAWC · Application Developer · Full-time · Jul 2025 — Jan 2026\n  Python, Node.js, React, React Native, Docker\n\n● WOVVTECH · Data Science Intern · Jun — Nov 2025\n  Python scraping, automation, and data pipelines')
         break
       case 'projects':
         output('01  Arreena [WebRTC / SFU]\n02  Multilingual Real Estate Voice Consultant\n03  Auto Job Resume Platform\n04  AI-Powered Course Enrollment Platform\n05  Abusive & Offensive Text Classification\n06  PDF RAG Chatbot with Ollama\n07  Smart Vision Assistive Stick [Research published]\n\nUse the Work section above to explore every project.')

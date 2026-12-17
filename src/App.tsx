@@ -49,8 +49,8 @@ const experience = [
   },
   {
     company: 'HAWC',
-    role: 'Application Developer & Cloud Engineer · Part-time',
-    period: 'Jul 2025 — Present',
+    role: 'Application Developer & Cloud Engineer · Full-time',
+    period: 'Jul 2025 — Jan 2026',
     summary:
       'Building LMS applications, real-time media infrastructure, AI learning tools, and cloud delivery systems.',
     points: [
