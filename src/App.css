@@ -1296,3 +1296,74 @@ main > section,
   .stack-card, .stack-card:nth-child(2), .stack-card:nth-child(3) { border-right: 0; border-bottom: 1px solid var(--line); }
   .stack-card:last-child { border-bottom: 0; }
 }
+
+/* Mini Me live pet overlay & Selected Work preview */
+.minime-smoke-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 114;
+  pointer-events: none;
+}
+
+.minime-pet-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 115;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.minime-hitbox {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 116;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: transform;
+}
+.minime-hitbox.is-dragging {
+  cursor: grabbing;
+}
+.minime-hitbox:focus {
+  outline: none;
+}
+.minime-hitbox:focus-visible {
+  outline: 2px solid var(--cyan);
+  outline-offset: 2px;
+}
+
+.minime-bubble {
+  position: fixed;
+  z-index: 117;
+  transform: translateX(-50%);
+  max-width: min(260px, calc(100vw - 24px));
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+  background: rgba(20, 23, 24, 0.9);
+  color: #ffffff;
+  font: 700 12.5px/1.35 'Inter', system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+}
+
+.expressive-dock .expressive-dock__minime.is-active {
+  color: #ffffff;
+  background: var(--cyan);
+}
+[data-theme='dark'] .expressive-dock .expressive-dock__minime.is-active {
+  color: #041311;
+  background: #67eadb;
+}

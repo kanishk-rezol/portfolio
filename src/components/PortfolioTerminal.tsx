@@ -9,7 +9,7 @@ type Line = {
 
 const commands = [
   'help', 'about', 'whoami', 'skills', 'experience', 'projects', 'education', 'contact',
-  'resume', 'github', 'linkedin', 'ls', 'pwd', 'cd', 'cat', 'date', 'echo', 'history',
+  'minime', 'resume', 'github', 'linkedin', 'ls', 'pwd', 'cd', 'cat', 'date', 'echo', 'history',
   'clear', 'neofetch', 'sudo',
 ]
 
@@ -26,7 +26,15 @@ const introLines: Line[] = [
   { id: 2, kind: 'output', content: "Type 'help' to explore the portfolio. Try 'neofetch' first." },
 ]
 
-export default function PortfolioTerminal() {
+interface PortfolioTerminalProps {
+  onMiniMeCommand?: (subcommand: string) => string
+  onTerminalFocus?: () => void
+}
+
+export default function PortfolioTerminal({
+  onMiniMeCommand,
+  onTerminalFocus,
+}: PortfolioTerminalProps) {
   const [lines, setLines] = useState<Line[]>(introLines)
   const [bootStarted, setBootStarted] = useState(false)
   const [bootComplete, setBootComplete] = useState(false)
@@ -85,7 +93,7 @@ export default function PortfolioTerminal() {
 
     switch (cmd) {
       case 'help':
-        output('PORTFOLIO COMMANDS\n  about       Professional summary\n  skills      Technical toolkit\n  experience  Work history\n  projects    Selected projects\n  education   Education & award\n  contact     Contact information\n  resume      Open résumé\n  github      Open GitHub\n  linkedin    Open LinkedIn\n\nSHELL COMMANDS\n  ls  pwd  cd  cat  date  echo  history  clear  neofetch')
+        output('PORTFOLIO COMMANDS\n  about       Professional summary\n  skills      Technical toolkit\n  experience  Work history\n  projects    Selected projects\n  minime      Control Mini Me (dance | rocket | coding | chai | shades | show | hide)\n  education   Education & award\n  contact     Contact information\n  resume      Open résumé\n  github      Open GitHub\n  linkedin    Open LinkedIn\n\nSHELL COMMANDS\n  ls  pwd  cd  cat  date  echo  history  clear  neofetch')
         break
       case 'whoami':
         output('kanishk — backend-engineer')
@@ -100,8 +108,19 @@ export default function PortfolioTerminal() {
         output('● STITCH · Backend Engineer · Dec 2025 — Present\n  Go microservices, fintech APIs, PostgreSQL, ClickHouse, GCP\n\n● HAWC · Application Developer · Jul 2025 — Present\n  Python, Node.js, React, React Native, Docker\n\n● WOVVTECH · Data Science Intern · Jun — Nov 2025\n  Python scraping, automation, and data pipelines')
         break
       case 'projects':
-        output('01  Multilingual Real Estate Voice Consultant\n02  Auto Job Resume Platform\n03  AI-Powered Course Enrollment Platform\n04  Abusive & Offensive Text Classification\n05  PDF RAG Chatbot with Ollama\n06  Smart Vision Assistive Stick [Research published]\n07  Creative Code Archive [6 earlier projects]\n\nUse the Work section above to explore every project.')
+        output('01  Arreena [WebRTC / SFU]\n02  Multilingual Real Estate Voice Consultant\n03  Auto Job Resume Platform\n04  AI-Powered Course Enrollment Platform\n05  Abusive & Offensive Text Classification\n06  PDF RAG Chatbot with Ollama\n07  Smart Vision Assistive Stick [Research published]\n\nUse the Work section above to explore every project.')
         break
+      case 'minime': {
+        const sub = (args[0] ?? 'dance').toLowerCase()
+        if (sub === 'help') {
+          output('Usage: minime [dance | rocket | balloon | coding | chai | shades | terminal | show | hide]')
+        } else if (onMiniMeCommand) {
+          output(onMiniMeCommand(sub), 'success')
+        } else {
+          output('Mini Me is taking a chai break.', 'output')
+        }
+        break
+      }
       case 'education':
         output(`${files['education.txt']}\nBest Project Award — IoT Accessibility System`)
         break
@@ -208,7 +227,7 @@ export default function PortfolioTerminal() {
         <h2>Portfolio terminal.</h2>
         <p>Use a few familiar commands to browse my experience, skills, projects, and contact details.</p>
       </div>
-      <div className="ubuntu-terminal reveal" onClick={() => inputRef.current?.focus()}>
+      <div className="ubuntu-terminal reveal" data-minime-perch="terminal" onClick={() => { inputRef.current?.focus(); onTerminalFocus?.() }}>
         <div className="terminal-titlebar">
           <div className="terminal-controls">
             <button type="button" className="terminal-close" aria-label="Close terminal" onClick={(event) => { event.stopPropagation(); setClosed(true) }}><X size={13} /></button>

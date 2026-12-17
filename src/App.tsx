@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowRight,
@@ -28,6 +28,8 @@ import ScrollHero from './components/ScrollHero'
 import PortfolioTerminal from './components/PortfolioTerminal'
 import { Globe } from './components/Globe'
 import ParticlePortrait from './components/ParticlePortrait'
+import MiniMeOverlay from './components/MiniMeOverlay'
+import { PetEngine } from './minime/pet'
 import './App.css'
 
 const experience = [
@@ -272,11 +274,39 @@ function SectionHeading({ eyebrow, title, copy }: { eyebrow: string; title: stri
   )
 }
 
-function ExpressiveDock() {
+function MiniMeDockIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6.5 11.5C5 10.6 4.5 8.6 5.6 7.2c.6-.7 1.4-1 2.2-1C8.3 4.6 9.9 3.5 12 3.5c2.2 0 3.9 1.2 4.3 2.9.9.1 1.7.5 2.2 1.3.9 1.4.4 3.2-1 4" />
+      <path d="M7.5 11v3.2c0 2.8 2 5 4.5 5s4.5-2.2 4.5-5V11" />
+      <circle cx="10.2" cy="12.5" r="0.8" fill="currentColor" stroke="none" />
+      <circle cx="13.8" cy="12.5" r="0.8" fill="currentColor" stroke="none" />
+      <path d="M10.2 15.8c.9.5 2.7.5 3.6 0" />
+    </svg>
+  )
+}
+
+function ExpressiveDock({
+  miniMeActive,
+  onToggleMiniMe,
+}: {
+  miniMeActive: boolean
+  onToggleMiniMe: () => void
+}) {
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   return (
     <aside className="expressive-dock" aria-label="Quick actions">
       <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="Back to top" title="Back to top"><ArrowUp size={19} /></button>
+      <button
+        type="button"
+        className={`expressive-dock__minime ${miniMeActive ? 'is-active' : ''}`}
+        onClick={onToggleMiniMe}
+        aria-label={miniMeActive ? 'Hide Mini Me' : 'Summon Mini Me'}
+        aria-pressed={miniMeActive}
+        title={miniMeActive ? 'Hide Mini Me' : 'Summon Mini Me'}
+      >
+        <MiniMeDockIcon />
+      </button>
       <button type="button" onClick={() => scrollTo('terminal')} aria-label="Go to terminal section" title="Terminal"><TerminalSquare size={19} /></button>
       <a className="expressive-dock__primary" href="mailto:kanishkpalanisamy002@gmail.com" aria-label="Email Kanishk" title="Email"><Mail size={20} /></a>
     </aside>
@@ -285,11 +315,82 @@ function ExpressiveDock() {
 
 function App() {
   const [activeProject, setActiveProject] = useState(0)
+  const [miniMePref, setMiniMePref] = useState<boolean | null>(null)
+  const [pastHero, setPastHero] = useState(false)
+  const [reducedMotion, setReducedMotion] = useState(false)
+  const miniMeEngineRef = useRef<PetEngine | null>(null)
+  const terminalHopDoneRef = useRef(false)
   const [theme, setTheme] = useState<Theme>(() => {
     const savedTheme = window.localStorage.getItem('portfolio-theme')
     if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
+
+  useEffect(() => {
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setReducedMotion(query.matches)
+    update()
+    query.addEventListener('change', update)
+    return () => query.removeEventListener('change', update)
+  }, [])
+
+  useEffect(() => {
+    const updateHero = () => {
+      const hero = document.getElementById('home')
+      if (!hero) {
+        setPastHero(true)
+        return
+      }
+      const rect = hero.getBoundingClientRect()
+      setPastHero(rect.bottom <= window.innerHeight * 0.9)
+    }
+    updateHero()
+    window.addEventListener('scroll', updateHero, { passive: true })
+    window.addEventListener('resize', updateHero)
+    return () => {
+      window.removeEventListener('scroll', updateHero)
+      window.removeEventListener('resize', updateHero)
+    }
+  }, [])
+
+  const miniMeVisible = miniMePref !== null ? miniMePref : pastHero && !reducedMotion
+
+  const handleToggleMiniMe = () => {
+    setMiniMePref((current) => {
+      const currentlyShown = current !== null ? current : pastHero && !reducedMotion
+      return !currentlyShown
+    })
+  }
+
+  const handleMiniMeTerminalCommand = (subcommand: string): string => {
+    if (subcommand === 'hide' || subcommand === 'off') {
+      setMiniMePref(false)
+      return 'Mini Me went back to Ghostty.'
+    }
+    if (subcommand === 'show' || subcommand === 'on') {
+      setMiniMePref(true)
+      window.setTimeout(() => {
+        miniMeEngineRef.current?.triggerCommand('dance')
+      }, 60)
+      return 'Mini Me has joined the page!'
+    }
+    setMiniMePref(true)
+    if (miniMeEngineRef.current) {
+      return miniMeEngineRef.current.triggerCommand(subcommand)
+    }
+    window.setTimeout(() => {
+      miniMeEngineRef.current?.triggerCommand(subcommand)
+    }, 60)
+    return `Mini Me activated: ${subcommand}`
+  }
+
+  const handleTerminalFocus = () => {
+    if (!miniMeVisible || terminalHopDoneRef.current) return
+    const engine = miniMeEngineRef.current
+    if (!engine || engine.homeWindow === 'terminal' || engine.state !== 'walking') return
+    terminalHopDoneRef.current = true
+    engine.hopToPerch('terminal')
+  }
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -345,8 +446,6 @@ function App() {
           </div>
         </section>
 
-        <ParticlePortrait />
-
         <section className="snapshot section-wrap" aria-label="Engineering snapshot">
           <div className="snapshot-intro reveal">
             <p className="eyebrow"><span />Engineering snapshot</p>
@@ -362,7 +461,7 @@ function App() {
             ].map(([Icon, title, copy], index) => {
               const ItemIcon = Icon as typeof Server
               return (
-                <article className="snapshot-card m3-depth reveal" style={{ '--delay': `${index * 90}ms` } as React.CSSProperties} key={title as string}>
+                <article className="snapshot-card m3-depth reveal" data-minime-perch={`snapshot-${index}`} style={{ '--delay': `${index * 90}ms` } as React.CSSProperties} key={title as string}>
                   <span className="icon-box"><ItemIcon size={22} /></span>
                   <h3>{title as string}</h3>
                   <p>{copy as string}</p>
@@ -425,7 +524,7 @@ function App() {
               ))}
               </div>
 
-              <article className={`project-preview project-preview--${projects[activeProject].accent}`} aria-live="polite">
+              <article className={`project-preview project-preview--${projects[activeProject].accent}`} data-minime-perch="project-preview" aria-live="polite">
                 <div className="project-preview-image">
                   <img
                     key={projects[activeProject].image}
@@ -477,7 +576,7 @@ function App() {
           />
           <div className="stack-grid">
             {skillGroups.map(({ icon: Icon, title, description, skills }, index) => (
-              <article className="stack-card m3-depth reveal" key={title} style={{ '--delay': `${index * 80}ms` } as React.CSSProperties}>
+              <article className="stack-card m3-depth reveal" data-minime-perch={`stack-${index}`} key={title} style={{ '--delay': `${index * 80}ms` } as React.CSSProperties}>
                 <div className="stack-card-heading"><span className="icon-box"><Icon size={22} /></span><span>0{index + 1}</span></div>
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -501,7 +600,7 @@ function App() {
               <div className="location"><MapPin size={18} />Chennai, Tamil Nadu, India</div>
             </div>
             <div className="about-side">
-              <div className="credential-list">
+              <div className="credential-list" data-minime-perch="credentials">
               <article className="credential reveal">
                 <GraduationCap size={24} />
                 <div><span>2022 — 2025</span><h3>B.E. Computer Science</h3><p>Kongu Engineering College, Erode</p></div>
@@ -519,10 +618,15 @@ function App() {
           </div>
         </section>
 
-        <PortfolioTerminal />
+        <PortfolioTerminal
+          onMiniMeCommand={handleMiniMeTerminalCommand}
+          onTerminalFocus={handleTerminalFocus}
+        />
+
+        <ParticlePortrait />
 
         <section id="contact" className="contact section-wrap">
-          <div className="contact-panel reveal">
+          <div className="contact-panel reveal" data-minime-perch="contact-panel">
             <div className="contact-glow" />
             <p className="eyebrow"><span />Contact</p>
             <h2>Let’s talk.</h2>
@@ -540,7 +644,17 @@ function App() {
         </section>
       </main>
 
-      <ExpressiveDock />
+      <ExpressiveDock
+        miniMeActive={miniMeVisible}
+        onToggleMiniMe={handleToggleMiniMe}
+      />
+
+      <MiniMeOverlay
+        visible={miniMeVisible}
+        theme={theme}
+        reducedMotion={reducedMotion}
+        engineRef={miniMeEngineRef}
+      />
 
       <footer className="footer section-wrap">
         <a className="brand" href="#home"><span className="brand-mark">KP</span><span className="brand-name">Kanishk P</span></a>
