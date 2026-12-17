@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal, flushSync } from 'react-dom'
+import { Euler, Quaternion, Vector3 } from 'three'
 import {
   Camera,
   Check,
@@ -130,6 +131,8 @@ export default function ShooterSection() {
   const [error, setError] = useState('')
   const [session, setSession] = useState(0)
   const [stick, setStick] = useState({ x: 0, y: 0 })
+  const [gyroEnabled, setGyroEnabled] = useState(touchDevice)
+  const [gyroDenied, setGyroDenied] = useState(false)
 
   // Racing game state
   const [selectedTrack, setSelectedTrack] = useState<TrackId>('coastal')
@@ -173,6 +176,8 @@ export default function ShooterSection() {
     aiming: false,
     lookX: 0,
     lookY: 0,
+    gyroYaw: 0,
+    gyroPitch: 0,
     reload: false,
     jump: false,
   })
@@ -206,6 +211,8 @@ export default function ShooterSection() {
       aiming: false,
       lookX: 0,
       lookY: 0,
+      gyroYaw: 0,
+      gyroPitch: 0,
       reload: false,
       jump: false,
     })
@@ -241,16 +248,58 @@ export default function ShooterSection() {
     engine.current?.resumeAudio()
   }
 
+  function requestGyroPermission(forceEnable = false) {
+    if (!touchDevice()) return
+    const devOrient = window.DeviceOrientationEvent as unknown as {
+      requestPermission?: () => Promise<'granted' | 'denied'>
+    }
+    if (typeof devOrient?.requestPermission === 'function') {
+      void devOrient
+        .requestPermission()
+        .then((res) => {
+          const granted = res === 'granted'
+          setGyroDenied(!granted)
+          if (granted && forceEnable) setGyroEnabled(true)
+          else if (!granted) setGyroEnabled(false)
+        })
+        .catch(() => {
+          setGyroDenied(true)
+          setGyroEnabled(false)
+        })
+    } else if (forceEnable) {
+      setGyroDenied(false)
+      setGyroEnabled(true)
+    }
+  }
+
+  function toggleMobileGyro() {
+    if (gyroEnabled) {
+      setGyroEnabled(false)
+      return
+    }
+    requestGyroPermission(true)
+  }
+
+  function capturePointerSafe(event: ReactPointerEvent<HTMLElement>) {
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      /* ignore mobile capture quirks */
+    }
+  }
+
   function start() {
     pausedRef.current = false
+    const isMob = touchDevice()
     flushSync(() => {
-      setMobile(touchDevice())
+      setMobile(isMob)
       setHud(initialHud)
       setError('')
       setPaused(false)
       setLoading(true)
       setOpen(true)
     })
+    if (isMob) requestGyroPermission(false)
     requestCapture()
   }
 
@@ -612,6 +661,63 @@ export default function ShooterSection() {
   useEffect(() => {
     if (hud.health <= 0 && document.pointerLockElement === stage.current) document.exitPointerLock()
   }, [hud.health])
+
+  // Mobile-only gyroscope aiming for Iron Outpost (gimbal-lock-free quaternion delta)
+  useEffect(() => {
+    if (!open || !mobile || !gyroEnabled || paused || loading || Boolean(error) || hud.health <= 0) {
+      return
+    }
+    if (typeof window.DeviceOrientationEvent === 'undefined') return
+
+    const zee = new Vector3(0, 0, 1)
+    const euler = new Euler()
+    const deltaEuler = new Euler()
+    const qCamAdjust = new Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5))
+    const qOrient = new Quaternion()
+    const qCurr = new Quaternion()
+    const qPrev = new Quaternion()
+    const deltaQ = new Quaternion()
+    let hasPrev = false
+
+    const onOrientation = (event: DeviceOrientationEvent) => {
+      if (event.alpha === null || event.beta === null || event.gamma === null) return
+      const alpha = (event.alpha * Math.PI) / 180
+      const beta = (event.beta * Math.PI) / 180
+      const gamma = (event.gamma * Math.PI) / 180
+      const orientDeg =
+        window.screen?.orientation?.angle ??
+        (window as unknown as { orientation?: number }).orientation ??
+        0
+      const orientRad = (orientDeg * Math.PI) / 180
+
+      euler.set(beta, alpha, -gamma, 'YXZ')
+      qCurr.setFromEuler(euler)
+      qCurr.multiply(qCamAdjust)
+      qCurr.multiply(qOrient.setFromAxisAngle(zee, -orientRad))
+
+      if (!hasPrev) {
+        qPrev.copy(qCurr)
+        hasPrev = true
+        return
+      }
+
+      deltaQ.copy(qPrev).invert().multiply(qCurr)
+      qPrev.copy(qCurr)
+      deltaEuler.setFromQuaternion(deltaQ, 'YXZ')
+
+      const dy = deltaEuler.y
+      const dx = deltaEuler.x
+      if (Math.abs(dy) < 0.45 && Math.abs(dx) < 0.45) {
+        if (Math.abs(dy) > 0.00025) input.current.gyroYaw += dy * 1.15
+        if (Math.abs(dx) > 0.00025) input.current.gyroPitch += dx * 1.15
+      }
+    }
+
+    window.addEventListener('deviceorientation', onOrientation)
+    return () => {
+      window.removeEventListener('deviceorientation', onOrientation)
+    }
+  }, [open, mobile, gyroEnabled, paused, loading, error, hud.health])
 
   // Racing keyboard listeners
   useEffect(() => {
@@ -1299,6 +1405,13 @@ export default function ShooterSection() {
                 </div>
                 <div className="shooter-touch-actions">
                   <button
+                    className={gyroEnabled && !gyroDenied ? 'is-active' : ''}
+                    onPointerDown={toggleMobileGyro}
+                    title="Toggle gyroscope aim"
+                  >
+                    {gyroEnabled && !gyroDenied ? 'GYRO ON' : 'GYRO OFF'}
+                  </button>
+                  <button
                     onPointerDown={() => {
                       input.current.jump = true
                     }}
@@ -1376,7 +1489,7 @@ export default function ShooterSection() {
                       (hud.health <= 0
                         ? `Eliminations: ${hud.kills} / Wave ${hud.wave}`
                         : mobile
-                          ? 'Drag the scene to aim. Use the joystick to move.'
+                          ? 'Tilt phone to aim with Gyro, drag to turn fast, and use the joystick to move.'
                           : 'WASD to move, hold right-click or F for sights, 1/2 to switch weapons, G to throw a grenade.')}
                   </p>
                   {qualityPicker('shooter-pause-quality')}
@@ -1545,13 +1658,13 @@ export default function ShooterSection() {
             )}
 
             {mobile && raceActive && (
-              <div className="racing-touch">
+              <div className="racing-touch" onContextMenu={(e) => e.preventDefault()}>
                 <div className="racing-touch-steer">
                   <button
                     type="button"
                     aria-label="Steer left"
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
                       raceEngine.current?.resumeAudio()
                       raceInput.current.steer = -1
                     }}
@@ -1561,6 +1674,9 @@ export default function ShooterSection() {
                     onPointerCancel={() => {
                       raceInput.current.steer = 0
                     }}
+                    onLostPointerCapture={() => {
+                      raceInput.current.steer = 0
+                    }}
                   >
                     ◀
                   </button>
@@ -1568,7 +1684,7 @@ export default function ShooterSection() {
                     type="button"
                     aria-label="Steer right"
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
                       raceEngine.current?.resumeAudio()
                       raceInput.current.steer = 1
                     }}
@@ -1576,6 +1692,9 @@ export default function ShooterSection() {
                       raceInput.current.steer = 0
                     }}
                     onPointerCancel={() => {
+                      raceInput.current.steer = 0
+                    }}
+                    onLostPointerCapture={() => {
                       raceInput.current.steer = 0
                     }}
                   >
@@ -1586,7 +1705,8 @@ export default function ShooterSection() {
                   <button
                     type="button"
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
+                      raceEngine.current?.resumeAudio()
                       raceInput.current.drift = true
                     }}
                     onPointerUp={() => {
@@ -1595,14 +1715,18 @@ export default function ShooterSection() {
                     onPointerCancel={() => {
                       raceInput.current.drift = false
                     }}
+                    onLostPointerCapture={() => {
+                      raceInput.current.drift = false
+                    }}
                   >
                     DRIFT
                   </button>
                   <button
                     type="button"
-                    className="is-nitro"
+                    className={`is-nitro ${raceHud.boosting ? 'is-boosting' : ''}`}
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
+                      raceEngine.current?.resumeAudio()
                       raceInput.current.nitro = true
                     }}
                     onPointerUp={() => {
@@ -1611,19 +1735,26 @@ export default function ShooterSection() {
                     onPointerCancel={() => {
                       raceInput.current.nitro = false
                     }}
+                    onLostPointerCapture={() => {
+                      raceInput.current.nitro = false
+                    }}
                   >
                     NITRO
                   </button>
                   <button
                     type="button"
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
+                      raceEngine.current?.resumeAudio()
                       raceInput.current.brake = 1
                     }}
                     onPointerUp={() => {
                       raceInput.current.brake = 0
                     }}
                     onPointerCancel={() => {
+                      raceInput.current.brake = 0
+                    }}
+                    onLostPointerCapture={() => {
                       raceInput.current.brake = 0
                     }}
                   >
@@ -1633,7 +1764,7 @@ export default function ShooterSection() {
                     type="button"
                     className="is-gas"
                     onPointerDown={(e) => {
-                      e.currentTarget.setPointerCapture(e.pointerId)
+                      capturePointerSafe(e)
                       raceEngine.current?.resumeAudio()
                       raceInput.current.throttle = 1
                     }}
@@ -1641,6 +1772,9 @@ export default function ShooterSection() {
                       raceInput.current.throttle = 0
                     }}
                     onPointerCancel={() => {
+                      raceInput.current.throttle = 0
+                    }}
+                    onLostPointerCapture={() => {
                       raceInput.current.throttle = 0
                     }}
                   >

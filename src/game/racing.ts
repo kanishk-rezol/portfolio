@@ -747,8 +747,9 @@ export function createRacingGame(
     }
     car.drafting = drafting
 
-    // Nitro handling
-    car.boosting = wantsNitro && car.nitro > 4 && throttle > 0.2
+    // Nitro handling (engages full boost thrust unless actively braking, so mobile 1-thumb Nitro works cleanly)
+    car.boosting = wantsNitro && car.nitro > 4 && brake < 0.2
+    const effectiveThrottle = car.boosting ? Math.max(throttle, 1) : throttle
     if (car.boosting) {
       car.nitro = Math.max(0, car.nitro - dt * 28)
     } else {
@@ -765,10 +766,10 @@ export function createRacingGame(
     let topSpeed = car.boosting ? maxSpeedBase * 1.21 : maxSpeedBase
     if (car.drafting) topSpeed *= 1.1
     let accel = 0
-    if (throttle > 0) {
+    if (effectiveThrottle > 0) {
       const speedRatio = THREE.MathUtils.clamp(fwdSpeed / topSpeed, 0, 1)
       const curveFactor = 1 - speedRatio * 0.62
-      accel = throttle * (car.boosting ? 47 : 31.5) * curveFactor * (car.drafting ? 1.14 : 1)
+      accel = effectiveThrottle * (car.boosting ? 47 : 31.5) * curveFactor * (car.drafting ? 1.14 : 1)
       if (!car.isHuman) {
         accel *= (car.spec?.skill ?? 1) * (0.94 + diffCfg.pace * 0.06)
       }
@@ -851,7 +852,7 @@ export function createRacingGame(
     })
 
     const roll = THREE.MathUtils.clamp((steerInput * absSpeed) / 460, -0.095, 0.095)
-    const pitch = THREE.MathUtils.clamp(brake * 0.048 - throttle * 0.026, -0.04, 0.052)
+    const pitch = THREE.MathUtils.clamp(brake * 0.048 - effectiveThrottle * 0.026, -0.04, 0.052)
     car.rig.body.rotation.z = THREE.MathUtils.lerp(car.rig.body.rotation.z, roll, Math.min(1, dt * 10))
     car.rig.body.rotation.x = THREE.MathUtils.lerp(car.rig.body.rotation.x, pitch, Math.min(1, dt * 10))
 
@@ -1222,10 +1223,10 @@ export function createRacingGame(
           const keyRight = input.keys.has('KeyD') || input.keys.has('ArrowRight') ? 1 : 0
 
           const throttle = Math.max(keyThrottle, input.throttle)
-          playerThrottleInput = throttle
           const brake = Math.max(keyBrake, input.brake)
           const steer = THREE.MathUtils.clamp(keyRight - keyLeft + input.steer, -1, 1)
           const nitro = input.nitro || input.keys.has('Space')
+          playerThrottleInput = nitro && player.nitro > 4 && brake < 0.2 ? 1 : throttle
           const drift = input.drift || input.keys.has('ShiftLeft') || input.keys.has('ShiftRight')
           stepCarPhysics(car, throttle, brake, steer, nitro, drift, dt)
         }

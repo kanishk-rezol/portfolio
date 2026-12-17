@@ -7,7 +7,7 @@ import { createPresentation, type GraphicsQuality } from './presentation'
 export type { GraphicsQuality } from './presentation'
 
 export type Weapon = 'rifle' | 'pistol'
-export type GameInput = { weapon: Weapon | 'swap' | null; grenade: boolean; firePressed: boolean; keys: Set<string>; moveX: number; moveY: number; firing: boolean; aiming: boolean; lookX: number; lookY: number; reload: boolean; jump: boolean }
+export type GameInput = { weapon: Weapon | 'swap' | null; grenade: boolean; firePressed: boolean; keys: Set<string>; moveX: number; moveY: number; firing: boolean; aiming: boolean; lookX: number; lookY: number; gyroYaw: number; gyroPitch: number; reload: boolean; jump: boolean }
 export type GameHud = {
   weapon: Weapon; capacity: number; grenades: number; health: number; ammo: number; reserve: number; wave: number; kills: number; remaining: number; status: string
   hit: number; damage: number; aiming: boolean; fps: number
@@ -524,9 +524,14 @@ export function createShooter(host: HTMLElement, input: GameInput, mobile: boole
     if(input.grenade){throwGrenade();input.grenade=false}
     const weapon=weapons[currentWeapon],rig=weapon.rig
     const sensitivity=mobile?.0035:.0025
-    yaw-=input.lookX*sensitivity*(1-aim*.55)
-    pitch=THREE.MathUtils.clamp(pitch-input.lookY*sensitivity*(1-aim*.55),-1.35,1.35)
-    input.lookX=0;input.lookY=0
+    const zoomScale=1-aim*.55
+    yaw-=input.lookX*sensitivity*zoomScale
+    pitch=THREE.MathUtils.clamp(pitch-input.lookY*sensitivity*zoomScale,-1.35,1.35)
+    if(mobile){
+      yaw+=input.gyroYaw*zoomScale
+      pitch=THREE.MathUtils.clamp(pitch+input.gyroPitch*zoomScale,-1.35,1.35)
+    }
+    input.lookX=0;input.lookY=0;input.gyroYaw=0;input.gyroPitch=0
     const x=Number(input.keys.has('KeyD'))-Number(input.keys.has('KeyA'))+input.moveX
     const z=Number(input.keys.has('KeyS'))-Number(input.keys.has('KeyW'))+input.moveY
     const sprint=input.keys.has('ShiftLeft')&&!input.aiming&&!input.firing

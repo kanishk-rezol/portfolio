@@ -158,13 +158,13 @@
 .shooter-scope b { width:1px; height:92%; }
 .shooter-scope span { position:absolute; top:50%; left:50%; width:5px; height:5px; border-radius:50%; transform:translate(-50%,-50%); background:#ff7144; box-shadow:0 0 5px #ff7144; }
 .shooter-touch-actions { grid-template-columns:repeat(2,minmax(58px,1fr)); }
-.shooter-touch-actions .shooter-fire { min-height:50px; }
+.shooter-touch-actions .shooter-fire { min-height:50px; grid-column: 1 / -1; }
 @media(max-height:430px){ .shooter-touch-actions{ gap:4px; bottom:65px; } .shooter-touch-actions button{min-height:36px;padding:5px;} .shooter-touch-actions .shooter-fire{min-height:40px;} }
 @media(max-height:430px){
   .shooter-stick,.shooter-touch-actions { bottom: 88px; }
   .shooter-touch-actions { grid-template-columns:repeat(3,minmax(48px,1fr)); }
   .shooter-touch-actions button { min-height: 42px; padding: 4px; }
-  .shooter-touch-actions .shooter-fire { min-height: 42px; }
+  .shooter-touch-actions .shooter-fire { min-height: 42px; grid-column: 1 / -1; }
   .shooter-bottom { padding: 8px 16px; }
   .shooter-bottom small { font-size: 9px; }
 }
@@ -593,44 +593,73 @@
 .racing-touch {
   position: absolute;
   inset: 0;
+  z-index: 8;
   pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 .racing-touch-steer,
 .racing-touch-pedals {
   position: absolute;
-  bottom: 106px;
+  bottom: 146px;
   display: flex;
   gap: 10px;
   pointer-events: auto;
 }
 .racing-touch-steer {
-  left: 18px;
+  left: 16px;
 }
 .racing-touch-pedals {
-  right: 18px;
+  right: 16px;
   display: grid;
-  grid-template-columns: repeat(2, minmax(56px, 1fr));
+  grid-template-columns: repeat(2, minmax(60px, 1fr));
 }
 .racing-touch button {
-  min-width: 58px;
+  min-width: 62px;
   min-height: 54px;
   padding: 8px 12px;
   border: 1px solid #b8c9ce88;
   border-radius: 6px;
-  background: #10242cbb;
+  background: #10242ccc;
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   cursor: pointer;
+}
+.racing-touch button:active {
+  transform: scale(0.95);
 }
 .racing-touch button.is-gas {
   background: rgba(53, 214, 197, 0.34);
   border-color: #67eadb;
 }
 .racing-touch button.is-nitro {
-  background: rgba(237, 172, 100, 0.3);
+  background: rgba(237, 172, 100, 0.34);
   border-color: #edac64;
+}
+.racing-touch button.is-nitro.is-boosting {
+  background: rgba(237, 172, 100, 0.78);
+  color: #10171b;
+  box-shadow: 0 0 18px rgba(237, 172, 100, 0.65);
+}
+@media (max-height: 450px) {
+  .racing-bottom {
+    bottom: 6px;
+    padding-block: 6px;
+  }
+  .racing-touch-steer,
+  .racing-touch-pedals {
+    bottom: 84px;
+  }
+  .racing-touch button {
+    min-width: 52px;
+    min-height: 42px;
+    padding: 6px 10px;
+  }
 }
 
 .racing-menu-card {
