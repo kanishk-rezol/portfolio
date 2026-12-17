@@ -30,8 +30,8 @@ const cssColor = (c: RgbColor): string =>
     : `rgba(${c.r}, ${c.g}, ${c.b}, ${c.a.toFixed(3)})`
 
 const ink = rgb(24, 20, 24)
-const skin = rgb(113, 98, 88)
-const eyelid = rgb(95, 81, 72)
+const skin = rgb(217, 199, 184)
+const eyelid = rgb(192, 172, 157)
 const hair = rgb(26, 24, 30)
 const hairHi = rgb(72, 68, 82)
 const shirt = rgb(182, 206, 242)
@@ -917,11 +917,11 @@ export class PetRenderer {
   }
 
   private drawMouth(c: Canvas2D, p: Pose): void {
-    const lip = rgb(146, 86, 78)
+    const lip = rgb(184, 110, 98)
     const inside = rgb(120, 34, 44)
     c.outline(
       curvePath(pt(-2.4, 2.5), pt(-4.4, 6), pt(-3, 6.8), pt(-0.6, 6.4)),
-      rgb(78, 65, 57),
+      rgb(154, 134, 119),
       1.1,
     )
     c.outline(
@@ -933,12 +933,7 @@ export class PetRenderer {
       c.outline(
         curvePath(pt(-5.2, 10.6), pt(-3, 12.6), pt(0.2, 12.5), pt(2.2, 10.5)),
         lip,
-        1.5,
-      )
-      c.outline(
-        curvePath(pt(-4.2, 10.7), pt(-2.2, 11.7), pt(0, 11.6), pt(1.4, 10.7)),
-        white,
-        1.2,
+        1.6,
       )
     } else if (p.mouth === 'smirk') {
       c.paint(
